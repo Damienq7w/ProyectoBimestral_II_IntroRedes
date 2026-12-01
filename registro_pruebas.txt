@@ -1,0 +1,1442 @@
+##############################################################
+ESCENARIO 1: Mensaje de 1 carácter
+Entrada: "A"   Esperado: Recuperar exactamente el contenido
+##############################################################
+=================== EMISOR ===================
+Mensaje: "A" (1 caracteres, 8 bits útiles)
+  'A' =  65 = 01000001
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00000001  (= 1)
+  DATOS          8 bits  01000001
+  CHECKSUM      16 bits  11111110 10111110  (0xFEBE)
+  CRC-8          8 bits  00001010
+  HAMMING        7 bits  1100110  (p1, p2, p4, ..., p32, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00000001 01000001 11110111
+        DDDDDDDD LLLLLLLL MMMMMMMM CCCCsCCC
+    32: 01011111 00000010 10110011 0
+        CCCCCCCC sCRRRRRR RRHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                    8
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 0 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            7
+  Trama lógica                          55
+  Relleno de bits transmitido            2
+  Trama transmitida                     57
+  Intervalos Manchester                114
+  Eficiencia = 100 x 8 / 57 = 14,04 %
+  Sobrecarga = 100 x (57 - 8) / 57 = 85,96 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 10 01
+    16: 10 01 10 10 10 10 10 01 01 01 01 01 10 01 01 01
+    32: 10 01 10 01 01 01 01 01 10 10 10 10 10 10 01 10
+    48: 01 10 01 01 10 10 01 01 10
+=================== CANAL ====================
+Sin alteraciones.
+=================== RECEPTOR =================
+  Señal recibida (114 intervalos, 57 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 10 01
+      16: 10 01 10 10 10 10 10 01 01 01 01 01 10 01 01 01
+      32: 10 01 10 01 01 01 01 01 10 10 10 10 10 10 01 10
+      48: 01 10 01 01 10 10 01 01 10
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (57):
+       0: 01111110 00000001 01000001 11110111
+      32: 01011111 00000010 10110011 0
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 2 bits de relleno; cuerpo = 47 bits
+  [ENLACE] Por el tamaño recibido la trama trae 1 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00000001 (= 1)
+    DATOS     01000001
+    CHECKSUM  11111110 10111110
+    CRC       00001010
+    HAMMING   1100110
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+    Palabra lógica de Hamming reconstruida (46 posiciones, paridades en 1, 2, 4, ..., 32; posición lógica = índice + 1):
+       0: 11000000 00010101 00001111 11110101
+      32: 11111000 001010
+  [HAMMING] Síndrome 0 y paridad global correcta: no se detecta error
+  [ENLACE] LONGITUD declarada = 1: coincide con el tamaño recibido
+  Mensaje recuperado: "A"
+ESTADO FINAL: Aceptación sin errores detectados
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 2: Mensaje de 10 caracteres
+Entrada: "REDES 2026"   Esperado: Recuperar exactamente el contenido
+##############################################################
+=================== EMISOR ===================
+Mensaje: "REDES 2026" (10 caracteres, 80 bits útiles)
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+  'E' =  69 = 01000101
+  'S' =  83 = 01010011
+  ' ' =  32 = 00100000
+  '2' =  50 = 00110010
+  '0' =  48 = 00110000
+  '2' =  50 = 00110010
+  '6' =  54 = 00110110
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001010  (= 10)
+  DATOS         80 bits  01010010 01000101 01000100 01000101 01010011 00100000 00110010 00110000 00110010 00110110
+  CHECKSUM      16 bits  11100100 10110001  (0xE4B1)
+  CRC-8          8 bits  11011110
+  HAMMING        8 bits  11100100  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001010 01010010 01000101
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01000100 01000101 01010011 00100000
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 00110010 00110000 00110010 00110110
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    96: 11100100 10110001 11011110 11100100
+        CCCCCCCC CCCCCCCC RRRRRRRR HHHHHHHH
+Eficiencia:
+  Bits útiles (datos)                   80
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         128
+  Relleno de bits transmitido            0
+  Trama transmitida                    128
+  Intervalos Manchester                256
+  Eficiencia = 100 x 80 / 128 = 62,50 %
+  Sobrecarga = 100 x (128 - 80) / 128 = 37,50 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 01 10
+    16: 10 01 10 01 10 10 01 10 10 01 10 10 10 01 10 01
+    32: 10 01 10 10 10 01 10 10 10 01 10 10 10 01 10 01
+    48: 10 01 10 01 10 10 01 01 10 10 01 10 10 10 10 10
+    64: 10 10 01 01 10 10 01 10 10 10 01 01 10 10 10 10
+    80: 10 10 01 01 10 10 01 10 10 10 01 01 10 01 01 10
+    96: 01 01 01 10 10 01 10 10 01 10 01 01 10 10 10 01
+   112: 01 01 10 01 01 01 01 10 01 01 01 10 10 01 10 10
+=================== CANAL ====================
+Sin alteraciones.
+=================== RECEPTOR =================
+  Señal recibida (256 intervalos, 128 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 01 10
+      16: 10 01 10 01 10 10 01 10 10 01 10 10 10 01 10 01
+      32: 10 01 10 10 10 01 10 10 10 01 10 10 10 01 10 01
+      48: 10 01 10 01 10 10 01 01 10 10 01 10 10 10 10 10
+      64: 10 10 01 01 10 10 01 10 10 10 01 01 10 10 10 10
+      80: 10 10 01 01 10 10 01 10 10 10 01 01 10 01 01 10
+      96: 01 01 01 10 10 01 10 10 01 10 01 01 10 10 10 01
+     112: 01 01 10 01 01 01 01 10 01 01 01 10 10 01 10 10
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (128):
+       0: 01111110 00001010 01010010 01000101
+      32: 01000100 01000101 01010011 00100000
+      64: 00110010 00110000 00110010 00110110
+      96: 11100100 10110001 11011110 11100100
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 0 bits de relleno; cuerpo = 120 bits
+  [ENLACE] Por el tamaño recibido la trama trae 10 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001010 (= 10)
+    DATOS     01010010 01000101 01000100 01000101 01010011 00100000 00110010 00110000 00110010 00110110
+    CHECKSUM  11100100 10110001
+    CRC       11011110
+    HAMMING   11100100
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+    Palabra lógica de Hamming reconstruida (119 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 11010000 10100100 10010010 00101011
+      32: 00010001 00010101 01001100 10000000
+      64: 01100100 01100000 01100100 01101101
+      96: 11001001 01100011 1011110
+  [HAMMING] Síndrome 0 y paridad global correcta: no se detecta error
+  [ENLACE] LONGITUD declarada = 10: coincide con el tamaño recibido
+  Mensaje recuperado: "REDES 2026"
+ESTADO FINAL: Aceptación sin errores detectados
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 3: Mensaje con espacios
+Entrada: "HOLA RED"   Esperado: Recuperar exactamente el contenido
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+Sin alteraciones.
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [HAMMING] Síndrome 0 y paridad global correcta: no se detecta error
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación sin errores detectados
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 4: Entrada vacía
+Entrada: ""   Esperado: Rechazar la entrada
+##############################################################
+ENTRADA RECHAZADA: la entrada está vacía
+
+##############################################################
+ESCENARIO 5: Entrada de más de 10 caracteres
+Entrada: "HOLA REDES!"   Esperado: Rechazar la entrada
+##############################################################
+ENTRADA RECHAZADA: tiene 11 caracteres (máximo 10)
+
+##############################################################
+ESCENARIO 6: Carácter fuera de ASCII imprimible
+Entrada: "PIÑA"   Esperado: Rechazar la entrada
+##############################################################
+ENTRADA RECHAZADA: el carácter en la posición 3 (código 209) no es ASCII imprimible
+
+##############################################################
+ESCENARIO 7: Error simple en datos
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 26  [10 -> 01]  (DATOS bit 10)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 01 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01101111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01101111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 24, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000011 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 24 -> se invierte el bit 10 del campo DATOS
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 8: Error simple en cabecera protegida (LONGITUD)
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 12  [01 -> 10]  (LONGITUD bit 4)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00000000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00000000 (= 0)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 9, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 00000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 9 -> se invierte el bit 4 del campo LONGITUD
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 9: Error simple en Checksum
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 83  [01 -> 10]  (CHECKSUM bit 3)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 10 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11000001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11000001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 83, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10000010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 83 -> se invierte el bit 3 del campo CHECKSUM
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 10: Error simple en CRC
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 97  [10 -> 01]  (CRC bit 1)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 01 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 11011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       11011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: OK | CRC: FALLA | Hamming: síndrome 97, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 1011111
+  [CORRECCION] Error simple en la posición lógica 97 -> se invierte el bit 1 del campo CRC
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 11: Error simple dentro de una racha con relleno (CRC bit 5)
+Entrada: "HOLA RED"   Esperado: El relleno deja de ser identificable: rechazo de entramado
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 101  [01 -> 10]  (CRC bit 5)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 10 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011011 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 0 bits de relleno; cuerpo = 105 bits
+  [ENLACE] Un cuerpo de 105 bits no corresponde a ninguna trama de 1 a 10 caracteres
+ESTADO FINAL: Rechazo por error de entramado
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+##############################################################
+ESCENARIO 12: Error simple en paridad Hamming (p1)
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 105  [01 -> 10]  (HAMMING bit 0)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 10 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 00000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   00001011
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 1, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 00000000 10000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 1 -> se invierte la paridad p1 del campo HAMMING
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 13: Error simple en paridad global de Hamming (pG)
+Entrada: "HOLA RED"   Esperado: Corregir y superar los controles finales
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 112  [01 -> 10]  (HAMMING bit 7)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 10
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 0
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001010
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000010 01111010
+      32: 00110001 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 0 -> se invierte el bit de paridad global pG del campo HAMMING
+  [CONTROL FINAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [ENLACE] LONGITUD declarada = 8: coincide con el tamaño recibido
+  Mensaje recuperado: "HOLA RED"
+ESTADO FINAL: Aceptación tras corrección
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 14: Dos errores en la palabra protegida
+Entrada: "HOLA RED"   Esperado: Detectar y rechazar sin intentar una corrección simple
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 26  [10 -> 01]  (DATOS bit 10)
+  inversión de ambos niveles del símbolo 46  [10 -> 01]  (DATOS bit 30)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 01 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 01 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01001000 01101111
+      32: 01001100 01000011 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01001000 01101111 01001100 01000011 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 53, paridad global OK -> ERROR_DOBLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 01000011 01111010
+      32: 00110001 00001100 10000001 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [HAMMING] Síndrome 53 con paridad global correcta: error doble. No se intenta corregir.
+ESTADO FINAL: Rechazo por error de integridad
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+##############################################################
+ESCENARIO 15: Tres errores en la palabra protegida
+Entrada: "HOLA RED"   Esperado: Analizar detección, rechazo o posible aceptación incorrecta
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 19  [10 -> 01]  (DATOS bit 3)
+  inversión de ambos niveles del símbolo 33  [01 -> 10]  (DATOS bit 17)
+  inversión de ambos niveles del símbolo 56  [10 -> 01]  (DATOS bit 40)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 01 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 10 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 01 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 01011000 01001111
+      32: 00001100 01000001 00100000 11010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     01011000 01001111 00001100 01000001 00100000 11010010 01000101 01000100
+    CHECKSUM  11010001 00000101
+    CRC       10011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 57, paridad global FALLA -> ERROR_SIMPLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000101 11000010 01111000
+      32: 00110001 00000100 10000011 01001001
+      64: 10001010 10001001 10100010 00001011
+      96: 0011111
+  [CORRECCION] Error simple en la posición lógica 57 -> se invierte el bit 42 del campo DATOS
+  [CONTROL FINAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+  [INTEGRIDAD] Controles finales fallidos: la trama no es confiable
+ESTADO FINAL: Rechazo por error de integridad
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+##############################################################
+ESCENARIO 16: Cuatro errores en posiciones aleatorias (semilla 2026)
+Entrada: "HOLA RED"   Esperado: Analizar detección, rechazo o posible aceptación incorrecta
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 89  [10 -> 01]  (CHECKSUM bit 9)
+  inversión de ambos niveles del símbolo 17  [01 -> 10]  (DATOS bit 1)
+  inversión de ambos niveles del símbolo 41  [01 -> 10]  (DATOS bit 25)
+  inversión de ambos niveles del símbolo 96  [01 -> 10]  (CRC bit 0)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 10 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 10 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 01 10 10 10 01 10 01
+      96: 10 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01111110 00001000 00001000 01001111
+      32: 01001100 00000001 00100000 01010010
+      64: 01000101 01000100 11010001 01000101
+      96: 00011111 01000101 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 1 bits de relleno; cuerpo = 104 bits
+  [ENLACE] Por el tamaño recibido la trama trae 8 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00001000 (= 8)
+    DATOS     00001000 01001111 01001100 00000001 00100000 01010010 01000101 01000100
+    CHECKSUM  11010001 01000101
+    CRC       00011111
+    HAMMING   10001011
+  [CONTROL INICIAL] Checksum: FALLA | CRC: FALLA | Hamming: síndrome 31, paridad global OK -> ERROR_DOBLE
+    Palabra lógica de Hamming reconstruida (103 posiciones, paridades en 1, 2, 4, ..., 64; posición lógica = índice + 1):
+       0: 10000000 10000001 01000010 01111010
+      32: 00110000 00000100 10000001 01001001
+      64: 10001010 10001001 10100010 10001010
+      96: 0011111
+  [HAMMING] Síndrome 31 con paridad global correcta: error doble. No se intenta corregir.
+ESTADO FINAL: Rechazo por error de integridad
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+##############################################################
+ESCENARIO 17: Delimitador alterado
+Entrada: "HOLA RED"   Esperado: Comprobar delimitación y rechazar
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 3  [01 -> 10]  (DELIMITADOR bit 3)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 10 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (113):
+       0: 01101110 00001000 01001000 01001111
+      32: 01001100 01000001 00100000 01010010
+      64: 01000101 01000100 11010001 00000101
+      96: 10011111 01000101 1
+  [ENLACE] No se encontró el delimitador 01111110
+ESTADO FINAL: Rechazo por error de entramado
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+##############################################################
+ESCENARIO 18: Patrón del delimitador (01111110 = '~') presente en los datos
+Entrada: "~A~"   Esperado: El relleno de bits evita la falsa interpretación
+##############################################################
+=================== EMISOR ===================
+Mensaje: "~A~" (3 caracteres, 24 bits útiles)
+  '~' = 126 = 01111110
+  'A' =  65 = 01000001
+  '~' = 126 = 01111110
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00000011  (= 3)
+  DATOS         24 bits  01111110 01000001 01111110
+  CHECKSUM      16 bits  10111011 00000011  (0xBB03)
+  CRC-8          8 bits  10100000
+  HAMMING        7 bits  1110111  (p1, p2, p4, ..., p32, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00000011 01111101 00100000
+        DDDDDDDD LLLLLLLL MMMMMMsM MMMMMMMM
+    32: 10111110 10101110 11000000 11101000
+        MMMMMMMs MMCCCCCC CCCCCCCC CCRRRRRR
+    64: 00111011 1
+        RRHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   24
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 0 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            7
+  Trama lógica                          71
+  Relleno de bits transmitido            2
+  Trama transmitida                     73
+  Intervalos Manchester                146
+  Eficiencia = 100 x 24 / 73 = 32,88 %
+  Sobrecarga = 100 x (73 - 24) / 73 = 67,12 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 01 01
+    16: 10 01 01 01 01 01 10 01 10 10 01 10 10 10 10 10
+    32: 01 10 01 01 01 01 01 10 01 10 01 10 01 01 01 10
+    48: 01 01 10 10 10 10 10 10 01 01 01 10 01 10 10 10
+    64: 10 10 01 01 01 10 01 01 01
+=================== CANAL ====================
+Sin alteraciones.
+=================== RECEPTOR =================
+  Señal recibida (146 intervalos, 73 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 01 01
+      16: 10 01 01 01 01 01 10 01 10 10 01 10 10 10 10 10
+      32: 01 10 01 01 01 01 01 10 01 10 01 10 01 01 01 10
+      48: 01 01 10 10 10 10 10 10 01 01 01 10 01 10 10 10
+      64: 10 10 01 01 01 10 01 01 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (73):
+       0: 01111110 00000011 01111101 00100000
+      32: 10111110 10101110 11000000 11101000
+      64: 00111011 1
+  [ENLACE] Delimitador 01111110 localizado en el bit 0
+  [ENLACE] Se retiraron 2 bits de relleno; cuerpo = 63 bits
+  [ENLACE] Por el tamaño recibido la trama trae 3 caracteres (aún sin leer el campo LONGITUD)
+    LONGITUD  00000011 (= 3)
+    DATOS     01111110 01000001 01111110
+    CHECKSUM  10111011 00000011
+    CRC       10100000
+    HAMMING   1110111
+  [CONTROL INICIAL] Checksum: OK | CRC: OK | Hamming: síndrome 0, paridad global OK -> SIN_ERROR
+    Palabra lógica de Hamming reconstruida (62 posiciones, paridades en 1, 2, 4, ..., 32; posición lógica = índice + 1):
+       0: 11010000 00110111 11110010 00001011
+      32: 11111010 11101100 00001110 100000
+  [HAMMING] Síndrome 0 y paridad global correcta: no se detecta error
+  [ENLACE] LONGITUD declarada = 3: coincide con el tamaño recibido
+  Mensaje recuperado: "~A~"
+ESTADO FINAL: Aceptación sin errores detectados
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+El mensaje recuperado coincide con el original.
+
+##############################################################
+ESCENARIO 19: Delimitador alterado con '~' en los datos
+Entrada: "A~B"   Esperado: No tomar el '~' de los datos como delimitador
+##############################################################
+=================== EMISOR ===================
+Mensaje: "A~B" (3 caracteres, 24 bits útiles)
+  'A' =  65 = 01000001
+  '~' = 126 = 01111110
+  'B' =  66 = 01000010
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00000011  (= 3)
+  DATOS         24 bits  01000001 01111110 01000010
+  CHECKSUM      16 bits  01111110 01111100  (0x7E7C)
+  CRC-8          8 bits  01110000
+  HAMMING        7 bits  1100011  (p1, p2, p4, ..., p32, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00000011 01000001 01111101
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMsM
+    32: 00100001 00111110 10011111 00001110
+        MMMMMMMM MCCCCCCs CCCCCCCC sCCRRRRR
+    64: 00011000 11
+        RRRHHHHH HH
+Eficiencia:
+  Bits útiles (datos)                   24
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 0 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            7
+  Trama lógica                          71
+  Relleno de bits transmitido            3
+  Trama transmitida                     74
+  Intervalos Manchester                148
+  Eficiencia = 100 x 24 / 74 = 32,43 %
+  Sobrecarga = 100 x (74 - 24) / 74 = 67,57 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 10 10 01 01
+    16: 10 01 10 10 10 10 10 01 10 01 01 01 01 01 10 01
+    32: 10 10 01 10 10 10 10 01 10 10 01 01 01 01 01 10
+    48: 01 10 10 01 01 01 01 01 10 10 10 10 01 01 01 10
+    64: 10 10 10 01 01 10 10 10 01 01
+=================== CANAL ====================
+  inversión de ambos niveles del símbolo 0  [10 -> 01]  (DELIMITADOR bit 0)
+=================== RECEPTOR =================
+  Señal recibida (148 intervalos, 74 símbolos):
+       0: 01 01 01 01 01 01 01 10 10 10 10 10 10 10 01 01
+      16: 10 01 10 10 10 10 10 01 10 01 01 01 01 01 10 01
+      32: 10 10 01 10 10 10 10 01 10 10 01 01 01 01 01 10
+      48: 01 10 10 01 01 01 01 01 10 10 10 10 01 01 01 10
+      64: 10 10 10 01 01 10 10 10 01 01
+  [FISICA] Todos los símbolos son válidos. Bits reconstruidos (74):
+       0: 11111110 00000011 01000001 01111101
+      32: 00100001 00111110 10011111 00001110
+      64: 00011000 11
+  [ENLACE] No se encontró el delimitador 01111110
+ESTADO FINAL: Rechazo por error de entramado
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "A~B"
+
+##############################################################
+ESCENARIO 20: Símbolo Manchester inválido
+Entrada: "HOLA RED"   Esperado: Detectar y rechazar en la capa física
+##############################################################
+=================== EMISOR ===================
+Mensaje: "HOLA RED" (8 caracteres, 64 bits útiles)
+  'H' =  72 = 01001000
+  'O' =  79 = 01001111
+  'L' =  76 = 01001100
+  'A' =  65 = 01000001
+  ' ' =  32 = 00100000
+  'R' =  82 = 01010010
+  'E' =  69 = 01000101
+  'D' =  68 = 01000100
+Trama (campos lógicos, antes del relleno):
+  DELIMITADOR    8 bits  01111110
+  LONGITUD       8 bits  00001000  (= 8)
+  DATOS         64 bits  01001000 01001111 01001100 01000001 00100000 01010010 01000101 01000100
+  CHECKSUM      16 bits  11010001 00000101  (0xD105)
+  CRC-8          8 bits  10011111
+  HAMMING        8 bits  10001011  (p1, p2, p4, ..., p64, pG)
+Mapa de bits transmitidos (índice = símbolo Manchester; D=delim L=long M=datos C=checksum R=CRC H=Hamming s=relleno):
+     0: 01111110 00001000 01001000 01001111
+        DDDDDDDD LLLLLLLL MMMMMMMM MMMMMMMM
+    32: 01001100 01000001 00100000 01010010
+        MMMMMMMM MMMMMMMM MMMMMMMM MMMMMMMM
+    64: 01000101 01000100 11010001 00000101
+        MMMMMMMM MMMMMMMM CCCCCCCC CCCCCCCC
+    96: 10011111 01000101 1
+        RRRRRRRR sHHHHHHH H
+Eficiencia:
+  Bits útiles (datos)                   64
+  Cabecera (delimitador + longitud)     16
+  Checksum                              16   (relleno de cálculo NO transmitido: 8 bits)
+  CRC-8                                  8
+  Redundancia Hamming (r + 1)            8
+  Trama lógica                         112
+  Relleno de bits transmitido            1
+  Trama transmitida                    113
+  Intervalos Manchester                226
+  Eficiencia = 100 x 64 / 113 = 56,64 %
+  Sobrecarga = 100 x (113 - 64) / 113 = 43,36 %
+Señal Manchester transmitida (0 = 10, 1 = 01):
+     0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+    16: 10 01 10 10 01 10 10 10 10 01 10 10 01 01 01 01
+    32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+    48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+    64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+    80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+    96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+   112: 01
+=================== CANAL ====================
+  alteración de la primera mitad del símbolo 21  [10 -> 00]  (DATOS bit 5)
+=================== RECEPTOR =================
+  Señal recibida (226 intervalos, 113 símbolos):
+       0: 10 01 01 01 01 01 01 10 10 10 10 10 01 10 10 10
+      16: 10 01 10 10 01 00 10 10 10 01 10 10 01 01 01 01
+      32: 10 01 10 10 01 01 10 10 10 01 10 10 10 10 10 01
+      48: 10 10 01 10 10 10 10 10 10 01 10 01 10 10 01 10
+      64: 10 01 10 10 10 01 10 01 10 01 10 10 10 01 10 10
+      80: 01 01 10 01 10 10 10 01 10 10 10 10 10 01 10 01
+      96: 01 10 10 01 01 01 01 01 10 01 10 10 10 01 10 01
+     112: 01
+  [FISICA] Símbolos inválidos (00 u 11) en: [21]
+ESTADO FINAL: Rechazo por error físico
+====== CONTROLADOR EXPERIMENTAL (fuera del receptor) ======
+Trama rechazada. Original: "HOLA RED"
+
+======================== RESUMEN DE ESCENARIOS ========================
+ 1 | Mensaje de 1 carácter                                      | Aceptación sin errores detectados             | CUMPLE
+ 2 | Mensaje de 10 caracteres                                   | Aceptación sin errores detectados             | CUMPLE
+ 3 | Mensaje con espacios                                       | Aceptación sin errores detectados             | CUMPLE
+ 4 | Entrada vacía                                              | Entrada rechazada                             | CUMPLE
+ 5 | Entrada de más de 10 caracteres                            | Entrada rechazada                             | CUMPLE
+ 6 | Carácter fuera de ASCII imprimible                         | Entrada rechazada                             | CUMPLE
+ 7 | Error simple en datos                                      | Aceptación tras corrección                    | CUMPLE
+ 8 | Error simple en cabecera protegida (LONGITUD)              | Aceptación tras corrección                    | CUMPLE
+ 9 | Error simple en Checksum                                   | Aceptación tras corrección                    | CUMPLE
+10 | Error simple en CRC                                        | Aceptación tras corrección                    | CUMPLE
+11 | Error simple dentro de una racha con relleno (CRC bit 5)   | Rechazo por error de entramado                | CUMPLE
+12 | Error simple en paridad Hamming (p1)                       | Aceptación tras corrección                    | CUMPLE
+13 | Error simple en paridad global de Hamming (pG)             | Aceptación tras corrección                    | CUMPLE
+14 | Dos errores en la palabra protegida                        | Rechazo por error de integridad               | CUMPLE
+15 | Tres errores en la palabra protegida                       | Rechazo por error de integridad               | ANALISIS
+16 | Cuatro errores en posiciones aleatorias (semilla 2026)     | Rechazo por error de integridad               | ANALISIS
+17 | Delimitador alterado                                       | Rechazo por error de entramado                | CUMPLE
+18 | Patrón del delimitador (01111110 = '~') presente en los datos | Aceptación sin errores detectados             | CUMPLE
+19 | Delimitador alterado con '~' en los datos                  | Rechazo por error de entramado                | CUMPLE
+20 | Símbolo Manchester inválido                                | Rechazo por error físico                      | CUMPLE
